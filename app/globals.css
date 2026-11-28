@@ -134,7 +134,7 @@ dialog.sheet::backdrop { background: #000000b8; }
 .segment button[aria-pressed="true"] { background: var(--card); color: var(--amber); }
 .check { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
 .check input { width: 22px; height: 22px; accent-color: var(--amber); }
-blockquote { font-size: 13px; color: var(--muted); border-left: 3px solid var(--track); padding-left: 10px; }
+blockquote { font-size: 13px; color: var(--muted); background: var(--card); border-radius: 14px; padding: 10px 14px; }
 
 /* Insights */
 .month { display: flex; align-items: center; justify-content: space-between; background: var(--card); border-radius: 20px; padding: 6px; font-weight: 600; }
