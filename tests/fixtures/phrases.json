@@ -1,0 +1,385 @@
+[
+  {
+    "id": "demo",
+    "text": "Kal Aryan ke saath Domino's mein ₹600 ka khana khaya. Usne poora bill pay kiya tha, hum dono ka half-half hai. Phir ghar aane ke liye maine auto ke ₹120 diye.",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 600, "payer": "Aryan", "splitWith": ["Aryan"], "category": "Food", "date": "2026-11-27" },
+      { "amount": 120, "payer": "me", "splitWith": [], "category": "Transport", "date": "2026-11-27" }
+    ]
+  },
+  {
+    "id": "chai-cash",
+    "text": "chai 40 cash",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 40, "payer": "me", "splitWith": [], "category": "Food", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "do-sau-petrol",
+    "text": "do sau ka petrol dalwaya aaj",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 200, "payer": "me", "splitWith": [], "category": "Transport", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "dedh-sau-auto",
+    "text": "dedh sau auto station tak",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 150, "payer": "me", "splitWith": [], "category": "Transport", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "dhai-sau-canteen",
+    "text": "dhai sau ki chai aur samosa canteen mein",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 250, "payer": "me", "splitWith": [], "category": "Food", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "comma-shopping",
+    "text": "Amazon se 1,299 ka laptop stand mangwaya",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 1299, "payer": "me", "splitWith": [], "category": "Shopping", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "decimal-k-rent",
+    "text": "PG room rent 8.5k transfer kiya",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 8500, "payer": "me", "splitWith": [], "category": "Rent", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "one-point-two-k-bills",
+    "text": "1.2k phone recharge karwaya kal",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 1200, "payer": "me", "splitWith": [], "category": "Bills", "date": "2026-11-27" }
+    ]
+  },
+  {
+    "id": "friend-ne-diya-split",
+    "text": "Aryan ne ₹500 ka pizza mangwaya, hum dono mein split hai",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 500, "payer": "Aryan", "splitWith": ["Aryan"], "category": "Food", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "paid-by-friend-three",
+    "text": "Dinner 1,500 paid by Meera, split with Aryan and Meera",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 1500, "payer": "Meera", "splitWith": ["Aryan", "Meera"], "category": "Food", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "maine-half-half",
+    "text": "Maine Meera ke saath ₹360 ki Uber book ki, half-half kar do",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 360, "payer": "me", "splitWith": ["Meera"], "category": "Transport", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "parso-movie-three",
+    "text": "Parso Meera aur Aryan ke saath PVR mein movie ₹900, maine diya, teeno mein split",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 900, "payer": "me", "splitWith": ["Aryan", "Meera"], "category": "Entertainment", "date": "2026-11-26" }
+    ]
+  },
+  {
+    "id": "usne-single-friend",
+    "text": "Yesterday coffee with Meera at Starbucks ₹440, usne pay kiya aur dono ka half-half",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 440, "payer": "Meera", "splitWith": ["Meera"], "category": "Food", "date": "2026-11-27" }
+    ]
+  },
+  {
+    "id": "usne-ambiguous",
+    "text": "Aryan aur Meera ke saath dinner ₹900 ka kiya, usne bill pay kiya aur sab mein split",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "hard": true,
+    "expected": [
+      { "amount": 900, "payer": null, "splitWith": ["Aryan", "Meera"], "category": "Food", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "multi-three-commas-and",
+    "text": "Chai 40, bus 80 and canteen 180",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 40, "payer": "me", "splitWith": [], "category": "Food", "date": "2026-11-28" },
+      { "amount": 80, "payer": "me", "splitWith": [], "category": "Transport", "date": "2026-11-28" },
+      { "amount": 180, "payer": "me", "splitWith": [], "category": "Food", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "multi-date-carry-and-reset",
+    "text": "Parso movie tickets 600 split with Aryan, phir popcorn 250 maine diya, aaj subah chai 30",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 600, "payer": "me", "splitWith": ["Aryan"], "category": "Entertainment", "date": "2026-11-26" },
+      { "amount": 250, "payer": "me", "splitWith": [], "category": "Food", "date": "2026-11-26" },
+      { "amount": 30, "payer": "me", "splitWith": [], "category": "Food", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "multi-mixed-payers",
+    "text": "Kal breakfast 180 maine diya, phir sham ko Aryan ne ₹400 ki biryani khilayi, dono ka aadha-aadha",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 180, "payer": "me", "splitWith": [], "category": "Food", "date": "2026-11-27" },
+      { "amount": 400, "payer": "Aryan", "splitWith": ["Aryan"], "category": "Food", "date": "2026-11-27" }
+    ]
+  },
+  {
+    "id": "health-pharmacy",
+    "text": "Medical store se dawai aur paracetamol ₹245 li",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 245, "payer": "me", "splitWith": [], "category": "Health", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "health-gym",
+    "text": "Gym membership monthly fee 1,500 UPI se di",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 1500, "payer": "me", "splitWith": [], "category": "Health", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "bills-wifi",
+    "text": "Hostel wifi bill ₹799 GPay kiya",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 799, "payer": "me", "splitWith": [], "category": "Bills", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "bills-netflix-split",
+    "text": "Netflix ₹649 paid by Aryan, split with Aryan and Meera",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 649, "payer": "Aryan", "splitWith": ["Aryan", "Meera"], "category": "Bills", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "investment-sip",
+    "text": "Monthly mutual fund SIP ₹2,000 kata aaj",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 2000, "payer": "me", "splitWith": [], "category": "Investment", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "shopping-groceries-split",
+    "text": "Zepto se sabzi, doodh aur bread ₹420 ka mangwaya, Meera ke saath half-half",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 420, "payer": "me", "splitWith": ["Meera"], "category": "Shopping", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "other-printout",
+    "text": "College assignment printout aur spiral binding ₹110",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 110, "payer": "me", "splitWith": [], "category": "Other", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "other-fest-entry",
+    "text": "College fest registration fee ₹300 PhonePe se bhari",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 300, "payer": "me", "splitWith": [], "category": "Other", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "item-count-distractor",
+    "text": "2 coffees ₹320 at cafe",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 320, "payer": "me", "splitWith": [], "category": "Food", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "time-distractor-multi",
+    "text": "5 baje metro token ₹60 aur auto ₹50",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 60, "payer": "me", "splitWith": [], "category": "Transport", "date": "2026-11-28" },
+      { "amount": 50, "payer": "me", "splitWith": [], "category": "Transport", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "people-count-four-way",
+    "text": "Hum 4 log the, lunch ₹1,200 hua, maine diya, Aryan, Meera aur Rohan ke saath split",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera", "Rohan"],
+    "expected": [
+      { "amount": 1200, "payer": "me", "splitWith": ["Aryan", "Meera", "Rohan"], "category": "Food", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "indian-grouping-rent",
+    "text": "Flat ka kiraya aur maintenance ₹12,500, paid by me, split with Aryan",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 12500, "payer": "me", "splitWith": ["Aryan"], "category": "Rent", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "hazaar-word-shopping",
+    "text": "Do hazaar ke shoes Myntra se order kiye",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "expected": [
+      { "amount": 2000, "payer": "me", "splitWith": [], "category": "Shopping", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "hard-compound-hindi-numbers",
+    "text": "Saade teen sau ka auto aur paanch sau pachaas ki biryani",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "hard": true,
+    "expected": [
+      { "amount": 350, "payer": "me", "splitWith": [], "category": "Transport", "date": "2026-11-28" },
+      { "amount": 550, "payer": "me", "splitWith": [], "category": "Food", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "hard-spoken-self-correction",
+    "text": "Kal Swiggy se burger mangwaya tha ₹280 ka, nahi sorry ₹310 ka tha, maine hi diya",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "hard": true,
+    "expected": [
+      { "amount": 310, "payer": "me", "splitWith": [], "category": "Food", "date": "2026-11-27" }
+    ]
+  },
+  {
+    "id": "hard-friend-along-not-split",
+    "text": "Aryan ke saath mall gaya tha par sirf apni T-shirt ₹699 li, split nahi",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "hard": true,
+    "expected": [
+      { "amount": 699, "payer": "me", "splitWith": [], "category": "Shopping", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "hard-friend-paid-for-me-only",
+    "text": "Aryan ne mere liye ₹250 ki dawai kharidi, sirf mera kharcha hai",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "hard": true,
+    "expected": [
+      { "amount": 250, "payer": "Aryan", "splitWith": [], "category": "Health", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "hard-month-boundary-dates",
+    "text": "Kal raat Meera ke saath Swiggy ₹480, usne diya aur half-half; parso bijli ka bill ₹1,150 maine diya",
+    "today": "2026-12-01",
+    "friends": ["Aryan", "Meera"],
+    "hard": true,
+    "expected": [
+      { "amount": 480, "payer": "Meera", "splitWith": ["Meera"], "category": "Food", "date": "2026-11-30" },
+      { "amount": 1150, "payer": "me", "splitWith": [], "category": "Bills", "date": "2026-11-29" }
+    ]
+  },
+  {
+    "id": "hard-paise-decimal",
+    "text": "Petrol ₹540.50 aur toll ₹85",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "hard": true,
+    "expected": [
+      { "amount": 540.5, "payer": "me", "splitWith": [], "category": "Transport", "date": "2026-11-28" },
+      { "amount": 85, "payer": "me", "splitWith": [], "category": "Transport", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "hard-dosto-teeno-baant-do",
+    "text": "Dosto ke saath momos ₹240 khaye, Meera aur Aryan teeno mein baant do, maine diya",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "hard": true,
+    "expected": [
+      { "amount": 240, "payer": "me", "splitWith": ["Aryan", "Meera"], "category": "Food", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "hard-unclear-payer-forgotten",
+    "text": "Domino's bill ₹840 split with Aryan, yaad nahi kisne pay kiya",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "hard": true,
+    "expected": [
+      { "amount": 840, "payer": null, "splitWith": ["Aryan"], "category": "Food", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "hard-three-step-mixed-story",
+    "text": "Subah Flipkart se notebook ₹199 li, phir campus jaane ke liye rapido ₹75, uske baad Meera ne ₹160 ki cold coffee pilayi, hum dono ka split",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "hard": true,
+    "expected": [
+      { "amount": 199, "payer": "me", "splitWith": [], "category": "Shopping", "date": "2026-11-28" },
+      { "amount": 75, "payer": "me", "splitWith": [], "category": "Transport", "date": "2026-11-28" },
+      { "amount": 160, "payer": "Meera", "splitWith": ["Meera"], "category": "Food", "date": "2026-11-28" }
+    ]
+  },
+  {
+    "id": "hard-day-before-yesterday-english",
+    "text": "Day before yesterday concert tickets ₹1,800 paid by Aryan, split with Aryan and Meera",
+    "today": "2026-11-28",
+    "friends": ["Aryan", "Meera"],
+    "hard": true,
+    "expected": [
+      { "amount": 1800, "payer": "Aryan", "splitWith": ["Aryan", "Meera"], "category": "Entertainment", "date": "2026-11-26" }
+    ]
+  }
+]
