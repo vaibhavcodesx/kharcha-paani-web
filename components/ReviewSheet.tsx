@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { DEMO_TODAY } from "@/lib/dates";
 import { checkDraft } from "@/lib/drafts";
+import { personName } from "@/lib/ledger";
 import { formatRupees, parseRupees, splitEqual } from "@/lib/money";
 import { CATEGORIES, type Category, type Draft, type Ledger, ME, METHODS, type Method, type Source } from "@/lib/types";
 import { Icon, Sheet } from "./ui";
@@ -139,6 +140,12 @@ export default function ReviewSheet({ ledger, initial, source, notice, onAddFrie
           <input inputMode="decimal" value={draft.amountText} placeholder="0" maxLength={14}
             onChange={(e) => change({ amountText: e.target.value.replace(/[^\d.,]/g, "") })} />
         </label>
+        {(isSplit || draft.payerId !== ME) && (
+          <p className="summary" data-testid="summary">
+            {draft.payerId ? `${personName(ledger, draft.payerId)} paid` : "Who paid?"}
+            {draft.participantIds.map((id) => ` · ${personName(ledger, id)} ${shares[id] !== undefined ? formatRupees(shares[id]) : "–"}`).join("")}
+          </p>
+        )}
 
         {draft.unknownNames.map((name) => (
           <div key={name} className="warn row spread">

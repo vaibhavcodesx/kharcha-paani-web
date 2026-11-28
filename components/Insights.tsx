@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { answerQuestion, type Answer } from "@/lib/ask";
 import { addMonths, DEMO_TODAY, monthName, monthOf } from "@/lib/dates";
 import { transcribeQuestion } from "@/lib/interpret";
@@ -22,6 +22,12 @@ export default function Insights({ ledger, audio }: { ledger: Ledger; audio: boo
   const [question, setQuestion] = useState("");
   // The question is kept, not the answer, so the figures follow the ledger.
   const [asked, setAsked] = useState("");
+
+  const result = useRef<HTMLDivElement>(null);
+  // The answer appears below the question, under the dock on a phone: bring it into view.
+  useEffect(() => {
+    if (asked) result.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [asked]);
 
   const totals = categoryTotals(ledger, month);
   const spent = totalSpent(monthExpenses(ledger, month));
@@ -54,6 +60,8 @@ export default function Insights({ ledger, audio }: { ledger: Ledger; audio: boo
               return <circle key={t.category} cx="64" cy="64" r={R} fill="none" stroke={CATEGORY_COLOUR[t.category]} strokeWidth="16"
                 strokeDasharray={`${Math.max(length - (totals.length > 1 ? 2 : 0), 0.5)} ${C}`} strokeDashoffset={offset} transform="rotate(-90 64 64)" />;
             })}
+            <text x="64" y="58" textAnchor="middle" fill="var(--sub)" fontSize="10" fontWeight="700" letterSpacing="1">SPENT</text>
+            <text x="64" y="78" textAnchor="middle" fill="var(--text)" className="num" fontSize={formatRupees(spent).length > 8 ? 12 : 17}>{formatRupees(spent)}</text>
           </svg>
           <div className="legend">
             {totals.map((t) => (
@@ -92,7 +100,7 @@ export default function Insights({ ledger, audio }: { ledger: Ledger; audio: boo
           </div>
         </form>
         <button type="button" className="link" style={{ textAlign: "left" }} onClick={() => { setQuestion(EXAMPLE); setAsked(EXAMPLE); }}>Try: “{EXAMPLE}”</button>
-        <div aria-live="polite">
+        <div aria-live="polite" ref={result} style={{ scrollMarginTop: 16 }}>
           {asked && !answer && <p className="warn">I can answer spending by category or month, and balances with a friend.</p>}
           {answer && <p className="mid" style={{ fontWeight: 600 }} data-testid="answer">{answer.text}</p>}
         </div>

@@ -27,6 +27,9 @@ test("sample transcript to saved, settled and answered", async ({ page }) => {
   await expect(sheet.getByRole("group", { name: "Paid by" }).getByRole("button", { name: "Aryan" })).toHaveAttribute("aria-pressed", "true");
   await expect(sheet.getByTestId("share-me")).toHaveText("₹300");
   await expect(sheet.getByTestId("share-aryan")).toHaveText("₹300");
+  // Who paid and each share are readable without scrolling the sheet.
+  await expect(sheet.getByTestId("summary")).toHaveText("Aryan paid · You ₹300 · Aryan ₹300");
+  await expect(sheet.getByTestId("summary")).toBeInViewport();
   await shot(page, "2-review-dinner");
 
   await title.fill("Dinner at Domino's");

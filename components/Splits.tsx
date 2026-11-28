@@ -15,6 +15,7 @@ export default function Splits({ ledger, onRepay, onAddFriend }: {
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState("");
+  const [nameProblem, setNameProblem] = useState("");
   const { owedToMe, iOwe } = balanceTotals(ledger);
   const friends = ledger.people.filter((p) => p.id !== ME);
   const balance = settling ? friendBalance(ledger, settling.friend.id) : 0;
@@ -58,12 +59,18 @@ export default function Splits({ ledger, onRepay, onAddFriend }: {
         </div>
         <form className="row" style={{ marginTop: 12, flexWrap: "nowrap" }} onSubmit={async (event) => {
           event.preventDefault();
-          if (name.trim() && (await onAddFriend(name))) setName("");
+          const clean = name.trim().replace(/\s+/g, " ");
+          if (!clean) return;
+          if (["you", "me"].includes(clean.toLowerCase())) return setNameProblem("That one is you. Use your friend's name.");
+          const existing = ledger.people.find((p) => p.name.toLowerCase() === clean.toLowerCase());
+          if (existing) return setNameProblem(`${existing.name} is already in your friends.`);
+          if (await onAddFriend(clean)) setName("");
         }}>
           <label htmlFor="friend-name" className="sr-only">Friend's name</label>
-          <input id="friend-name" className="field-input grow" value={name} maxLength={24} placeholder="Add a friend" onChange={(e) => setName(e.target.value)} />
+          <input id="friend-name" className="field-input grow" value={name} maxLength={24} placeholder="Add a friend" onChange={(e) => { setName(e.target.value); setNameProblem(""); }} />
           <button type="submit" className="secondary" disabled={!name.trim()}>Add</button>
         </form>
+        {nameProblem && <p className="warn" role="alert" style={{ marginTop: 8 }}>{nameProblem}</p>}
       </section>
 
       <section>
