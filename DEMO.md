@@ -13,7 +13,7 @@ Before recording: open the app at phone width, tap the reset button (top right) 
 | 1:15 | **Cancel**, then **Review** again, **Save all 2** | "Cancel writes nothing. One save writes both. I've spent ₹720 and owe Aryan ₹300." |
 | 1:35 | **Splits → Settle → Record repayment** | "I pay him back. The debt clears; my spending stays ₹720, because repaying isn't spending." |
 | 1:50 | **Insights**, tap the **Gemini mic** under Ask | "Iss mahine food pe kitna kharcha hua?" |
-| 2:05 | Show ₹520, then tap **Where did I overspend?** and **How do I avoid overspending?** | "₹520, and Food is ₹130 above my usual. Advice comes from my own figures; the AI only words them." |
+| 2:05 | Show ₹520, then tap **Where did I overspend?** and **How do I avoid overspending?** | "₹520, and Food is ₹130 above my usual. The advice comes straight from my own figures." |
 | 2:15 | Refresh the page | "It stays on my device. And it all works with no keys at all: one `docker compose up`." |
 
 If dictation or the network fails, tap **Try the sample**: it is the same sentence, labelled as a sample.

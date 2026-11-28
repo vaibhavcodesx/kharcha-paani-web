@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { saveBatch } from "@/lib/actions";
 import { answerQuestion } from "@/lib/ask";
-import { coach, coachKind, figuresAreGiven } from "@/lib/coach";
+import { coach, coachKind } from "@/lib/coach";
 import { DEMO_TODAY, monthOf } from "@/lib/dates";
 import { toDraft } from "@/lib/drafts";
 import { monthExpenses, totalSpent } from "@/lib/ledger";
@@ -43,14 +43,5 @@ describe("coaching questions", () => {
     const text = coach(afterDemo, "avoid", DEMO_TODAY).text;
     expect(text).toContain("₹130 past its usual ₹390");
     expect(text).toContain("₹300 for Aryan");
-    expect(coach(afterDemo, "save", DEMO_TODAY).facts).not.toContain("pay back");
-  });
-
-  it("only ever states figures it computed", () => {
-    for (const kind of ["overspend", "save", "avoid", "review"] as const) {
-      const result = coach(afterDemo, kind, DEMO_TODAY);
-      expect(figuresAreGiven(result.text, result.facts)).toBe(true);
-    }
-    expect(figuresAreGiven("Cut ₹999 on food", coach(afterDemo, "save", DEMO_TODAY).facts)).toBe(false);
   });
 });

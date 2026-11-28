@@ -53,17 +53,15 @@ server route; the browser never receives them.
   names and an unclear payer are asked about, not guessed. A model amount that the typed message never says is
   rejected (one model returned the ₹300 share for a ₹600 bill).
 - **Saving is one IndexedDB transaction** with a batch id, so a double tap or retry cannot write twice.
-- **Insights are arithmetic.** Every figure is computed from the ledger. For coaching questions the computed
-  answer shows at once; with keys, the AI rewords it from those figures and an answer containing any other
-  number is thrown away.
+- **Insights are arithmetic.** Answers, advice included, are computed from the ledger; the mic only supplies
+  the question's words. A trial AI rewording gave advice backwards, so no model writes answers.
 - **The public demo is capped**: 8 AI requests a minute and 60 a day per visitor, 400 a day per server
   instance (best effort, in memory), 1,000 characters, 30 seconds of audio, same-origin pages only.
 
 ## Privacy
 
 The ledger stays in your browser (IndexedDB). With AI keys set, the text you review or the audio you record is
-sent through this app's server to Groq or Google, along with your friends' and groups' names. A coaching question
-in Insights sends a summary of this month's spending (categories, largest entries, what you owe). Providers' free
+sent through this app's server to Groq or Google, along with your friends' and groups' names. Providers' free
 tiers may retain or review what is sent, so don't put anything sensitive in the demo. Nothing is logged by this
 app beyond provider error codes.
 

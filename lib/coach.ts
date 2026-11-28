@@ -1,6 +1,6 @@
 // The questions a chart can't answer by itself: where it went over, where to save, what to change.
-// The questions and the writing rules come from the Android app's domain/AiPrompts.kt. Every
-// figure is computed here; the AI, when there is one, only words an answer from these facts.
+// The questions follow the Android app's domain/AiPrompts.kt. Every answer is computed from the
+// ledger: an AI rewording was tried and got advice backwards.
 
 import { addDays, addMonths, monthName, monthOf, shortDate } from "./dates";
 import { categoryTotals, friendBalance, monthExpenses, myShare, totalSpent } from "./ledger";
@@ -58,35 +58,17 @@ export interface Coaching {
   /** One finding per line, ready to show with no AI at all. */
   text: string;
   entries: Expense[];
-  /** The figures an AI may word its answer from, and nothing else. */
-  facts: string;
 }
 
 export function coach(ledger: Ledger, kind: CoachKind, today: string): Coaching {
   const month = monthOf(today);
   const { entries, earlier, changes, over, repeats, owe, total } = figures(ledger, month);
   const name = monthName(month).split(" ")[0];
-  if (!entries.length) return { text: `Nothing is recorded for ${name} yet, so there is nothing to compare.`, entries: [], facts: "" };
+  if (!entries.length) return { text: `Nothing is recorded for ${name} yet, so there is nothing to compare.`, entries: [] };
 
   const daysLeft = Number(addDays(`${addMonths(month, 1)}-01`, -1).slice(8)) - Number(today.slice(8));
   const top = changes[0];
   const biggest = entries[0];
-  const history = earlier.length
-    ? `usual is the average of the previous ${earlier.length} month${earlier.length > 1 ? "s" : ""}`
-    : "there are no earlier months to compare against";
-
-  const facts = [
-    `Month: ${name}, still in progress, ${daysLeft} days left. Today is ${shortDate(today)}.`,
-    `Spent so far: ${formatRupees(total)} in ${entries.length} entries.`,
-    `By category (${history}):`,
-    ...changes.map((c) => `- ${c.category}: ${formatRupees(c.now)}, ${percent(c.now, total)}% of the month${earlier.length ? `, usual ${formatRupees(c.usual)}${c.now > c.usual ? `, ${formatRupees(c.now - c.usual)} above` : `, ${formatRupees(c.usual - c.now)} below`}` : ""}`),
-    "Largest entries:",
-    ...entries.slice(0, 5).map((e) => `- ${e.title} (${e.category}): ${formatRupees(myShare(e))} on ${shortDate(e.date)}`),
-    ...(repeats.length ? ["Bought more than once:", ...repeats.slice(0, 4).map((r) => `- ${r.title}: ${r.times} times, ${formatRupees(r.paise)}`)] : []),
-    // Only advice needs the debts; in other answers a model drifts into mentioning them.
-    ...(kind === "avoid" && owe.length ? ["Money the person has to pay back (not yet paid):", ...owe.map((o) => `- to ${o.name}: ${formatRupees(o.paise)}`)] : []),
-  ].join("\n");
-
   const overLines = over.slice(0, 3).map((c) => `${c.category} is ${formatRupees(c.now)}, ${formatRupees(c.now - c.usual)} above your usual ${formatRupees(c.usual)}.`);
   const lines: string[] = [];
   let behind: Expense[] = entries.slice(0, 3);
@@ -118,13 +100,5 @@ export function coach(ledger: Ledger, kind: CoachKind, today: string): Coaching 
     lines.push(`${top.category} carried it with ${formatRupees(top.now)}; the largest spend was ${biggest.title} on ${shortDate(biggest.date)}.`);
     lines.push(...(overLines.length ? overLines.slice(0, 1) : earlier.length ? ["Nothing is above its usual level."] : []));
   }
-  return { text: lines.join("\n"), entries: behind, facts };
-}
-
-const numbers = (text: string) => (text.replace(/(?<=\d),(?=\d)/g, "").match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
-
-/** Whether every figure in a written answer appears in the facts it was written from. */
-export function figuresAreGiven(answer: string, facts: string): boolean {
-  const given = new Set(numbers(facts));
-  return numbers(answer).every((n) => given.has(n));
+  return { text: lines.join("\n"), entries: behind };
 }

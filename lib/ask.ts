@@ -11,9 +11,8 @@ import { type Category, CATEGORIES, type Expense, type Ledger, ME } from "./type
 export interface Answer {
   text: string;
   entries: Expense[];
-  /** Set for a coaching question: the AI may reword the answer from [facts]. */
+  /** Set for a coaching question. */
   kind?: CoachKind;
-  facts?: string;
 }
 
 const HINDI: [RegExp, Category][] = [

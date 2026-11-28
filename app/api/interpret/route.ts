@@ -1,4 +1,4 @@
-import { advise, aiStatus, readAudio, readText, transcribe } from "@/lib/server/ai";
+import { aiStatus, readAudio, readText, transcribe } from "@/lib/server/ai";
 import { createLimiter, MAX_BODY } from "@/lib/server/limits";
 import { readRequest, sameOrigin } from "@/lib/server/request";
 
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
   if (!wanted) return fail("bad_request", 400);
 
   const status = aiStatus();
-  if (wanted.kind === "text" || wanted.kind === "advice" ? !status.text : !status.audio) return fail("no_key", 503);
+  if (wanted.kind === "text" ? !status.text : !status.audio) return fail("no_key", 503);
 
   // Vercel sets x-real-ip itself; without a proxy all visitors share one bucket.
   const visitor = headers.get("x-real-ip") ?? headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
@@ -54,10 +54,6 @@ export async function POST(request: Request) {
   if (wanted.kind === "question") {
     const transcript = await transcribe(wanted.audio);
     return transcript === null ? fail("provider", 502) : Response.json({ transcript, source: "gemini" });
-  }
-  if (wanted.kind === "advice") {
-    const advice = await advise(wanted.advice, wanted.facts);
-    return advice ? Response.json(advice) : fail("provider", 502);
   }
   const reply = wanted.kind === "text" ? await readText(wanted.text, wanted.context) : await readAudio(wanted.audio, wanted.context);
   if (!reply) return fail("provider", 502);
