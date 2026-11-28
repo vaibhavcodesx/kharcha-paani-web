@@ -30,6 +30,12 @@ describe("several expenses in one message", () => {
     expect(segments("Lunch 200. Phir ghar aane ke liye, auto liya 90 ka")).toHaveLength(2);
   });
 
+  it("leaves repayments out: they are not spending", () => {
+    expect(read("Aryan ko 300 wapas diye")).toEqual([]);
+    expect(read("Meera paid me back 200")).toEqual([]);
+    expect(read("chai 40, phir Aryan ko 300 wapas kiye").map((c) => c.amount)).toEqual([40]);
+  });
+
   it("carries a day forward until another day is said", () => {
     expect(read("parso movie 300, phir popcorn 150, aaj chai 20").map((c) => c.date)).toEqual(["2026-11-26", "2026-11-26", today]);
   });

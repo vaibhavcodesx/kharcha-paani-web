@@ -25,7 +25,7 @@ export default function QuickAdd({ ledger, ai, text, onText, onRead }: {
   const isSample = text === SAMPLE_TRANSCRIPT;
 
   function deliver(result: Interpretation) {
-    if (!result.candidates?.length) setMessage("No expense found in that. Say what it was and how much, like “chai 40”.");
+    if (!result.candidates?.length) setMessage("No expense found in that. Say what it was and how much, like “chai 40”. Money paid back goes in Splits → Settle.");
     else onRead(result);
   }
 

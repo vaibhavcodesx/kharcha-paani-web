@@ -99,6 +99,28 @@ test("manual entry, validation and a narrow screen", async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
+test("an AI outage falls back to the device, and a swipe moves between cards", async ({ page }) => {
+  await page.route("**/api/status", (route) => route.fulfill({ json: { text: true, audio: false } }));
+  await page.route("**/api/interpret", (route) => route.abort());
+  await page.goto("/");
+  await expect(page.getByText("AI reading on")).toBeVisible();
+  await page.getByRole("button", { name: "Try the sample" }).click();
+  await page.getByRole("button", { name: "Review", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "Review expenses" });
+  await expect(sheet).toContainText("read on your device");
+  await sheet.getByTestId("card").evaluate((card) => {
+    const at = (x: number) => [new Touch({ identifier: 1, target: card, clientX: x, clientY: 300 })];
+    card.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: at(300), changedTouches: at(300) }));
+    card.dispatchEvent(new TouchEvent("touchend", { bubbles: true, touches: [], changedTouches: at(100) }));
+  });
+  await expect(sheet.getByTestId("position")).toHaveText("2 of 2");
+  await sheet.getByRole("button", { name: "Remove this entry" }).click();
+  await expect(sheet.getByTestId("batch-total")).toHaveText("₹600");
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(page.getByTestId("spent")).toHaveText("₹300");
+});
+
 test("the API rejects strangers and junk", async ({ request, baseURL }) => {
   const post = (data: unknown, origin?: string) =>
     request.post("/api/interpret", { data, headers: origin ? { origin } : {} });

@@ -34,6 +34,7 @@ Today is ${context.today}. The person's friends: ${context.friends.join(", ") ||
 ${source}
 
 One message can hold several separate expenses: return one entry for each amount spent, in the order said (at most ${MAX_ENTRIES}).
+Money paid back or returned between friends ("wapas diye", "paid me back") is a repayment, not an expense: leave it out. If nothing was spent, return an empty list.
 For each entry:
 - title: the place or thing, short and properly capitalised ("Domino's", "Auto").
 - amount: the FULL bill exactly as said, as a plain number. Never divide it or give one person's share, even when it is split: "600, half-half" is amount 600. "1,299" is 1299, "1.2k" is 1200, "do sau" is 200.
@@ -140,16 +141,15 @@ async function askGemini(text: string, audio?: string): Promise<ModelReply | nul
 
 const trusted = (reply: ModelReply, text: string) => amountsAreSaid(reply.entries.map((e) => Number(e.amount)), text);
 
-export type TextReply = ModelReply & { source: Source; notice?: string };
-
-export async function readText(text: string, context: PromptContext): Promise<TextReply | null> {
+export async function readText(text: string, context: PromptContext): Promise<(ModelReply & { source: Source }) | null> {
   const asked = prompt(context, text);
   const groq = await askGroq(asked);
   if (groq?.entries.length && trusted(groq, text)) return { ...groq, source: "groq" };
   if (groq?.entries.length) report("groq", "amount not in the message");
   const gemini = await askGemini(asked);
   // Both doubtful or failed: the page reads the words itself rather than show an invented figure.
-  return gemini?.entries.length && trusted(gemini, text) ? { ...gemini, source: "gemini" } : null;
+  // An empty list here is an answer too: both models agree nothing was spent.
+  return gemini && trusted(gemini, text) ? { ...gemini, source: "gemini" } : null;
 }
 
 export async function readAudio(base64Wav: string, context: PromptContext): Promise<(ModelReply & { source: Source }) | null> {

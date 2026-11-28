@@ -238,13 +238,17 @@ export function titleIn(segment: string, friends: string[]): string {
   return category === "Other" ? "Expense" : category;
 }
 
+const REPAYMENT = /\b(?:wapas|vapas|waapas|lauta\w*|returned|repaid|paid\s+(?:me\s+|him\s+|her\s+|them\s+)?back|udhaar chuka\w*)\b|वापस|लौटा/;
+
 // ---------- the whole message ----------
 
 export function parseExpenses(text: string, context: ParseContext): Candidate[] {
   const result: Candidate[] = [];
   let carriedDate = context.today; // "phir ..." happened the same day as what came before it
   const earlier: string[] = [];
-  for (const segment of segments(text.trim()).slice(0, 10)) {
+  // Money handed back is a repayment (recorded in Splits), not spending.
+  const spending = segments(text.trim()).filter((s) => !REPAYMENT.test(normal(s)));
+  for (const segment of spending.slice(0, 10)) {
     const { payer, heard } = payerIn(segment, context.friends, earlier);
     const split = splitIn(segment, context, payer, earlier);
     carriedDate = dateIn(segment, context.today) ?? carriedDate;
