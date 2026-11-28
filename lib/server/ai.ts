@@ -171,7 +171,7 @@ const VOICE = `You are writing inside Kharcha-Paani, an Indian expense app, for 
 const INSTRUCTIONS: Record<CoachKind, string> = {
   overspend: "Say which categories are above their usual level and by how much. If none is, say so plainly rather than inventing a concern. The month isn't over, so never praise a category for being below.",
   save: "Say where there is most room to save, pointing at the category, entry or repeat purchase that shows it.",
-  avoid: "Suggest at most three specific changes, each naming a figure from the data. Nothing generic such as making a budget or tracking spending.",
+  avoid: "Suggest at most three specific changes for the days ahead, each naming a figure from the data. Never suggest undoing or replacing a purchase already made. Nothing generic such as making a budget or tracking spending.",
   review: "Say how the month went: what carried it and which days or entries stood out. Lead with the shape rather than the total.",
 };
 
