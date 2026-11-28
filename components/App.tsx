@@ -80,7 +80,7 @@ export default function App() {
             setToast("Repayment recorded");
           }} />
       )}
-      {tab === "insights" && <Insights ledger={ledger} audio={ai.audio} />}
+      {tab === "insights" && <Insights ledger={ledger} ai={ai} />}
 
       {review && (
         <ReviewSheet key={review.batchId} ledger={ledger} initial={review.drafts} source={review.source} notice={review.notice}

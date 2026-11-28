@@ -76,9 +76,14 @@ test("sample transcript to saved, settled and answered", async ({ page }) => {
 
   await tab(page, "Insights");
   await expect(page.getByTestId("month-total")).toHaveText("₹720");
-  await page.getByRole("button", { name: /Iss mahine food/ }).click();
+  await page.getByLabel("Your question").fill("Iss mahine food pe kitna kharcha hua?");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
   await expect(page.getByTestId("answer")).toContainText("₹520");
   await expect(page.getByTestId("answer-entries").locator(".item")).toHaveCount(3);
+  await page.getByRole("button", { name: "Where did I overspend?" }).click();
+  // Computed or worded by AI, the answer names the same figures.
+  await expect(page.getByTestId("answer")).toContainText("Food");
+  await expect(page.getByTestId("answer")).toContainText("₹130");
   await shot(page, "6-insights");
   expect(errors).toEqual([]);
 });

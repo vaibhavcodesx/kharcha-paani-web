@@ -1,6 +1,7 @@
 // Bounded questions about the ledger, in English or Hinglish. The words only pick which figure is
 // wanted; every number comes from the ledger functions, never from a model.
 
+import { coach, coachKind, type CoachKind } from "./coach";
 import { addMonths, monthName, monthOf } from "./dates";
 import { friendBalance, monthExpenses, myShare, totalSpent } from "./ledger";
 import { formatRupees } from "./money";
@@ -10,6 +11,9 @@ import { type Category, CATEGORIES, type Expense, type Ledger, ME } from "./type
 export interface Answer {
   text: string;
   entries: Expense[];
+  /** Set for a coaching question: the AI may reword the answer from [facts]. */
+  kind?: CoachKind;
+  facts?: string;
 }
 
 const HINDI: [RegExp, Category][] = [
@@ -30,6 +34,9 @@ function categoryAsked(question: string): Category | undefined {
 export function answerQuestion(ledger: Ledger, question: string, today: string): Answer | null {
   const lower = question.toLowerCase();
   if (!lower.trim()) return null;
+
+  const kind = coachKind(question);
+  if (kind) return { ...coach(ledger, kind, today), kind };
 
   const friend = ledger.people.find((p) => p.id !== ME && lower.includes(p.name.toLowerCase()));
   if (friend && /\b(owe|owes|udhaar|udhar|dene|lene|balance|hisaab|hisab)\b/.test(lower)) {

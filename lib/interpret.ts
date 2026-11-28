@@ -60,6 +60,16 @@ export async function interpretAudio(
   return { candidates: data.candidates, source: data.source, transcript: data.transcript };
 }
 
+/** The AI's wording of a coaching answer, or null: the computed answer is already on screen. */
+export async function adviseFrom(kind: string, facts: string, signal: AbortSignal): Promise<string | null> {
+  try {
+    const data = await post({ advice: kind, facts }, signal);
+    return typeof data.answer === "string" ? data.answer : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function transcribeQuestion(audio: string, signal?: AbortSignal): Promise<string> {
   const data = await post({ audio, question: true }, signal);
   return String(data.transcript ?? "");

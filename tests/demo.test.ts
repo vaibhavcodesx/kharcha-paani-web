@@ -55,7 +55,7 @@ describe("the demo", () => {
     const drafts = sampleDrafts(seed);
     drafts[1] = { ...drafts[1], amountText: "0" };
     expect(() => saveBatch(seed, "batch", drafts, DEMO_TODAY, 1)).toThrow(/amount/i);
-    expect(seed.expenses).toHaveLength(3);
+    expect(seed.expenses).toEqual(seedLedger().expenses);
   });
 
   it("refuses to overpay and lets an entry be deleted", () => {

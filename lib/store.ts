@@ -28,7 +28,7 @@ async function transact(change: (current: Ledger) => Ledger): Promise<Ledger> {
     read.onsuccess = () => {
       try {
         const saved = read.result as Ledger | undefined;
-        const current = saved?.version === 1 ? saved : seedLedger();
+        const current = saved?.version === 2 ? saved : seedLedger();
         result = change(current);
         if (result !== saved) store.put(result, KEY);
       } catch (error) {

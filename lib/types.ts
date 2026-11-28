@@ -47,7 +47,7 @@ export interface Settlement {
 }
 
 export interface Ledger {
-  version: 1;
+  version: 2;
   people: Person[];
   groups: Group[];
   expenses: Expense[];

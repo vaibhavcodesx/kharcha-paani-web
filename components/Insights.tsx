@@ -3,19 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import { answerQuestion, type Answer } from "@/lib/ask";
 import { addMonths, DEMO_TODAY, monthName, monthOf } from "@/lib/dates";
-import { transcribeQuestion } from "@/lib/interpret";
+import { COACH_KINDS, COACH_QUESTIONS } from "@/lib/coach";
+import { adviseFrom, transcribeQuestion } from "@/lib/interpret";
 import { categoryTotals, monthExpenses, totalSpent } from "@/lib/ledger";
 import { formatRupees } from "@/lib/money";
 import type { Category, Ledger } from "@/lib/types";
 import { ExpenseRow } from "./EntryList";
 import Mic from "./Mic";
+import type { AiStatus } from "./QuickAdd";
 import { CATEGORY_COLOUR, Icon } from "./ui";
 
-const EXAMPLE = "Iss mahine food pe kitna kharcha hua?";
 const R = 54;
 const C = 2 * Math.PI * R;
 
-export default function Insights({ ledger, audio }: { ledger: Ledger; audio: boolean }) {
+export default function Insights({ ledger, ai }: { ledger: Ledger; ai: AiStatus }) {
   const current = monthOf(DEMO_TODAY);
   const [month, setMonth] = useState(current);
   const [picked, setPicked] = useState<Category | null>(null);
@@ -33,6 +34,29 @@ export default function Insights({ ledger, audio }: { ledger: Ledger; audio: boo
   const spent = totalSpent(monthExpenses(ledger, month));
   const answer: Answer | null = asked ? answerQuestion(ledger, asked, DEMO_TODAY) : null;
   let before = 0;
+
+  // The computed answer shows at once; the AI's wording replaces it if it arrives.
+  const kind = answer?.kind;
+  const facts = answer?.facts ?? "";
+  const [written, setWritten] = useState<{ facts: string; kind: string; text: string } | null>(null);
+  const [writing, setWriting] = useState(false);
+  useEffect(() => {
+    if (!ai.text || !kind || !facts) return;
+    const controller = new AbortController();
+    setWriting(true);
+    adviseFrom(kind, facts, controller.signal).then((text) => {
+      if (controller.signal.aborted) return;
+      setWriting(false);
+      if (text) setWritten({ facts, kind, text });
+    });
+    return () => { controller.abort(); setWriting(false); };
+  }, [ai.text, kind, facts]);
+  const worded = written && written.kind === kind && written.facts === facts ? written.text : null;
+
+  function ask(words: string) {
+    setQuestion(words);
+    setAsked(words);
+  }
 
   return (
     <div className="screen">
@@ -82,27 +106,35 @@ export default function Insights({ ledger, audio }: { ledger: Ledger; audio: boo
 
       <section className="card capture" aria-labelledby="ask-title">
         <h2 id="ask-title">Ask your ledger</h2>
-        <p className="note">Spend by category or month, or what you and a friend owe. Figures come straight from your entries.</p>
+        <p className="note">What went over, where to save and what to change. Figures come straight from your entries.</p>
+        <div className="row" role="group" aria-label="Suggested questions">
+          {COACH_KINDS.map((k) => (
+            <button type="button" key={k} className="pill" aria-pressed={kind === k} onClick={() => ask(COACH_QUESTIONS[k])}>{COACH_QUESTIONS[k]}</button>
+          ))}
+        </div>
         <form onSubmit={(e) => { e.preventDefault(); setAsked(question); }} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <label htmlFor="ask" className="sr-only">Your question</label>
-          <input id="ask" className="field-input" value={question} maxLength={200} placeholder={EXAMPLE}
+          <input id="ask" className="field-input" value={question} maxLength={200} placeholder="Or ask: food pe kitna hua?"
             onChange={(e) => { setQuestion(e.target.value); setAsked(""); }} />
           <div className="row">
-            <Mic available={audio} onAudio={async (wav, signal) => {
+            <Mic available={ai.audio} onAudio={async (wav, signal) => {
               const heard = await transcribeQuestion(wav, signal);
               if (signal.aborted) return;
               if (!heard) throw new Error("Nothing was heard");
-              setQuestion(heard);
-              setAsked(heard);
+              ask(heard);
             }} />
             <span className="grow" />
             <button type="submit" className="primary" disabled={!question.trim()}>Ask</button>
           </div>
         </form>
-        <button type="button" className="link" style={{ textAlign: "left" }} onClick={() => { setQuestion(EXAMPLE); setAsked(EXAMPLE); }}>Try: “{EXAMPLE}”</button>
         <div aria-live="polite" ref={result} style={{ scrollMarginTop: 16 }}>
-          {asked && !answer && <p className="warn">I can answer spending by category or month, and balances with a friend.</p>}
-          {answer && <p className="mid" style={{ fontWeight: 600 }} data-testid="answer">{answer.text}</p>}
+          {asked && !answer && <p className="warn">Ask where you overspent or can save, spending by category or month, or what you and a friend owe.</p>}
+          {answer && (
+            <>
+              <p style={{ fontWeight: 600, fontSize: kind ? 16 : 20, whiteSpace: "pre-line" }} data-testid="answer">{worded ?? answer.text}</p>
+              {kind && <p className="sub" style={{ marginTop: 6 }}>{worded ? "Written by AI from your figures" : writing ? "Computed from your entries · AI is rewording…" : "Computed from your entries"}</p>}
+            </>
+          )}
         </div>
         {answer && answer.entries.length > 0 && (
           <div className="list" data-testid="answer-entries">
