@@ -36,6 +36,9 @@ The full script is in [DEMO.md](DEMO.md). The demo ledger's "today" is pinned to
 | Built-in mic | `GEMINI_API_KEY`, HTTPS or localhost | Gemini hears the audio (30 s at most) |
 | **+** button | nothing | A blank card, by hand |
 
+The on-device reader understands English and Hinglish in Latin script. Devanagari and looser phrasing need the AI;
+`tests/fixtures/phrases-2.json` is a harder sentence set it largely does not pass yet.
+
 ## Keys (optional)
 
 Copy `.env.example` to `.env` and fill in `GEMINI_API_KEY` and/or `GROQ_API_KEY`. They are read only by the
