@@ -64,3 +64,9 @@ export async function transcribeQuestion(audio: string, signal?: AbortSignal): P
   const data = await post({ audio, question: true }, signal);
   return String(data.transcript ?? "");
 }
+
+/** Any question, answered by the server's AI from a summary of this ledger. */
+export async function askAi(question: string, facts: string, signal?: AbortSignal): Promise<string> {
+  const data = await post({ ask: question, facts }, signal);
+  return String(data.answer ?? "");
+}

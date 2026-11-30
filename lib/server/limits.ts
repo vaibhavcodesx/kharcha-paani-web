@@ -7,6 +7,8 @@ const DEFAULT_DAILY = 400;
 const MAX_VISITORS = 5000;
 
 export const MAX_TEXT = 1000;
+export const MAX_QUESTION = 200;
+export const MAX_FACTS = 8000;
 /** 30 seconds of 16 kHz 16-bit mono WAV is 960,044 bytes, a little under this once base64. */
 export const MAX_AUDIO_BASE64 = 1_300_000;
 export const MAX_BODY = MAX_AUDIO_BASE64 + 10_000;

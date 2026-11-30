@@ -17,7 +17,7 @@ test("sample transcript to saved, settled and answered", async ({ page }) => {
   await shot(page, "1-activity");
 
   // Review, edit a card, move away and back, then cancel: nothing is written.
-  await page.getByRole("button", { name: "Try the sample" }).click();
+  await page.getByRole("button", { name: "Try sample" }).click();
   await page.getByRole("button", { name: "Review", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Review expenses" });
   await expect(sheet.getByTestId("position")).toHaveText("1 of 2");
@@ -49,7 +49,7 @@ test("sample transcript to saved, settled and answered", async ({ page }) => {
   await expect(page.getByTestId("spent")).toHaveText("₹300");
 
   // Review again and save once, even when tapped twice.
-  await page.getByRole("button", { name: "Try the sample" }).click();
+  await page.getByRole("button", { name: "Try sample" }).click();
   await page.getByRole("button", { name: "Review", exact: true }).click();
   await expect(sheet.getByTestId("batch-total")).toHaveText("₹720");
   await sheet.getByRole("button", { name: "Save all 2" }).dblclick();
@@ -111,8 +111,8 @@ test("an AI outage falls back to the device, and a swipe moves between cards", a
   await page.route("**/api/status", (route) => route.fulfill({ json: { text: true, audio: false } }));
   await page.route("**/api/interpret", (route) => route.abort());
   await page.goto("/");
-  await expect(page.getByText("AI reading on")).toBeVisible();
-  await page.getByRole("button", { name: "Try the sample" }).click();
+  await expect(page.getByRole("button", { name: "Voice input" })).toBeVisible();
+  await page.getByRole("button", { name: "Try sample" }).click();
   await page.getByRole("button", { name: "Review", exact: true }).click();
   const sheet = page.getByRole("dialog", { name: "Review expenses" });
   await expect(sheet).toContainText("read on your device");

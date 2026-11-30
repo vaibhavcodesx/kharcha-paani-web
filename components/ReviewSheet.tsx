@@ -9,7 +9,7 @@ import { CATEGORIES, type Category, type Draft, type Ledger, ME, METHODS, type M
 import { Icon, Sheet } from "./ui";
 
 const READ_BY: Record<Source | "manual", string> = {
-  groq: "Read by Groq AI", gemini: "Read by Gemini", device: "Read on this device", manual: "By hand",
+  groq: "Read by AI", gemini: "Read by AI", device: "Read on this device", manual: "By hand",
 };
 
 /** One review surface for everything in a message: one editable card at a time, saved once. */

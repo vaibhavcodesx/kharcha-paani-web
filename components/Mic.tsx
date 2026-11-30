@@ -14,7 +14,7 @@ function microphoneProblem(error: unknown): string {
 }
 
 /**
- * The built-in Gemini mic. Records only after a tap, for at most 30 seconds, and nothing is sent
+ * The built-in mic. Records only after a tap, for at most 30 seconds, and nothing is sent
  * if the person cancels.
  */
 export default function Mic({ available, onAudio }: {
@@ -58,7 +58,7 @@ export default function Mic({ available, onAudio }: {
 
   async function start() {
     setMessage("");
-    if (!available) return setMessage("The in-app mic needs a Gemini key, which this copy doesn't have. Type, paste or dictate with Wispr Flow.");
+    if (!available) return setMessage("Voice input isn't set up on this copy. Type, paste or dictate with Wispr Flow.");
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       return setMessage("This browser can't record here (the mic needs HTTPS or localhost). Type or paste instead.");
     }
@@ -103,8 +103,8 @@ export default function Mic({ available, onAudio }: {
   if (phase === "idle") {
     return (
       <>
-        <button type="button" className="mic" data-off={!available} onClick={start}>
-          <Icon name="mic" /> Gemini mic
+        <button type="button" className="mic" data-off={!available} onClick={start} aria-label="Voice input" title="Voice input">
+          <Icon name="mic" />
         </button>
         {message && <p className="warn" role="alert" style={{ order: 9, width: "100%" }}>{message}</p>}
       </>
@@ -116,7 +116,7 @@ export default function Mic({ available, onAudio }: {
       <span className="grow">
         {phase === "asking" && "Waiting for microphone permission…"}
         {phase === "recording" && <>Listening <span className="num">0:{String(seconds).padStart(2, "0")}</span> / 0:{MAX_SECONDS}</>}
-        {phase === "reading" && "Gemini is listening back…"}
+        {phase === "reading" && "Listening back…"}
       </span>
       <button type="button" className="link" onClick={cancel}>Cancel</button>
       {phase === "recording" && <button type="button" className="primary" onClick={done}>Done</button>}

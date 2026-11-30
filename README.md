@@ -16,7 +16,7 @@ Without Docker (Node 22): `npm ci`, then `npm run dev`.
 
 ## Try it in a minute
 
-1. Tap **Try the sample** (or dictate it with Wispr Flow):
+1. Tap **Try sample** (or dictate it with Wispr Flow):
    *"Kal Aryan ke saath Domino's mein ₹600 ka khana khaya. Usne poora bill pay kiya tha, hum dono ka half-half hai.
    Phir ghar aane ke liye maine auto ke ₹120 diye."*
 2. **Review**: two cards. Dinner ₹600, paid by Aryan, ₹300 each. Auto ₹120, yours. Move between them with the
@@ -53,15 +53,17 @@ server route; the browser never receives them.
   names and an unclear payer are asked about, not guessed. A model amount that the typed message never says is
   rejected (one model returned the ₹300 share for a ₹600 bill).
 - **Saving is one IndexedDB transaction** with a batch id, so a double tap or retry cannot write twice.
-- **Insights are arithmetic.** Answers, advice included, are computed from the ledger; the mic only supplies
-  the question's words. A trial AI rewording gave advice backwards, so no model writes answers.
+- **Ask anything.** With keys, Groq (then Gemini) answers from a ledger summary whose totals and comparisons
+  the app has already worked out; a figure that isn't in the summary is flagged on screen. Without keys, or if
+  the AI fails, the app computes answers to spending, balance and saving questions itself.
 - **The public demo is capped**: 8 AI requests a minute and 60 a day per visitor, 400 a day per server
   instance (best effort, in memory), 1,000 characters, 30 seconds of audio, same-origin pages only.
 
 ## Privacy
 
 The ledger stays in your browser (IndexedDB). With AI keys set, the text you review or the audio you record is
-sent through this app's server to Groq or Google, along with your friends' and groups' names. Providers' free
+sent through this app's server to Groq or Google, along with your friends' and groups' names. Asking a question
+sends a summary of the ledger: totals, balances and recent entries. Providers' free
 tiers may retain or review what is sent, so don't put anything sensitive in the demo. Nothing is logged by this
 app beyond provider error codes.
 

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { dayLabel, DEMO_TODAY, monthName, monthOf, shortDate } from "@/lib/dates";
-import { balanceTotals, monthExpenses, myShare, personName, totalSpent } from "@/lib/ledger";
+import { dayLabel, DEMO_TODAY, monthOf, shortDate } from "@/lib/dates";
+import { balanceTotals, isShared, loggingStreak, monthExpenses, myShare, personName, totalSpent } from "@/lib/ledger";
 import { formatRupees } from "@/lib/money";
 import { type Expense, type Ledger, ME, type Settlement } from "@/lib/types";
 import { ExpenseRow } from "./EntryList";
@@ -10,12 +10,29 @@ import { Icon, Sheet } from "./ui";
 
 type Entry = { kind: "expense"; value: Expense } | { kind: "settlement"; value: Settlement };
 
-export default function Activity({ ledger, quickAdd, onReset, onDelete }: {
+const FILTERS = ["All", "Expenses", "Splits", "Repaid"] as const;
+type Filter = (typeof FILTERS)[number];
+
+function matches(entry: Entry, filter: Filter, words: string, ledger: Ledger) {
+  if (filter === "Expenses" && entry.kind !== "expense") return false;
+  if (filter === "Splits" && !(entry.kind === "expense" && isShared(entry.value))) return false;
+  if (filter === "Repaid" && entry.kind !== "settlement") return false;
+  if (!words) return true;
+  const text = entry.kind === "expense"
+    ? `${entry.value.title} ${entry.value.category} ${Object.keys(entry.value.shares).map((id) => personName(ledger, id)).join(" ")}`
+    : `repayment ${personName(ledger, entry.value.fromId)} ${personName(ledger, entry.value.toId)}`;
+  return text.toLowerCase().includes(words);
+}
+
+export default function Activity({ ledger, quickAdd, onReset, onDelete, onSplits }: {
   ledger: Ledger;
   quickAdd: React.ReactNode;
   onReset: () => void;
   onDelete: (kind: Entry["kind"], id: string) => void;
+  onSplits: () => void;
 }) {
+  const [filter, setFilter] = useState<Filter>("All");
+  const [search, setSearch] = useState<string | null>(null);
   const [open, setOpen] = useState<Entry | null>(null);
   const [confirm, setConfirm] = useState<"delete" | "reset" | null>(null);
   const month = monthOf(DEMO_TODAY);
@@ -25,39 +42,54 @@ export default function Activity({ ledger, quickAdd, onReset, onDelete }: {
     ...ledger.expenses.map((value) => ({ kind: "expense" as const, value })),
     ...ledger.settlements.map((value) => ({ kind: "settlement" as const, value })),
   ].sort((a, b) => b.value.date.localeCompare(a.value.date) || b.value.createdAt - a.value.createdAt);
-  const days = [...new Set(entries.map((e) => e.value.date))];
+  const words = (search ?? "").trim().toLowerCase();
+  const shown = entries.filter((e) => matches(e, filter, words, ledger));
+  const days = [...new Set(shown.map((e) => e.value.date))];
+  const streak = loggingStreak(ledger, DEMO_TODAY);
 
   const close = () => { setOpen(null); setConfirm(null); };
 
   return (
     <div className="screen">
-      <header className="top">
-        <div>
-          <h1>Kharcha-Paani</h1>
-          <p className="sub">Demo ledger · today is {shortDate(DEMO_TODAY)}</p>
+      <header>
+        <div className="top">
+          <p className="eyebrow">Spent this month</p>
+          <button type="button" className="icon-button round" onClick={() => setConfirm("reset")} aria-label="Reset the demo"><Icon name="reset" /></button>
         </div>
-        <button type="button" className="icon-button" onClick={() => setConfirm("reset")} aria-label="Reset the demo"><Icon name="reset" /></button>
+        <p className="num hero" data-testid="spent">{formatRupees(totalSpent(monthExpenses(ledger, month)))}</p>
+        <p className="sub">{streak > 1 ? `Logged ${streak} days in a row · ` : ""}Demo ledger, {shortDate(DEMO_TODAY)}</p>
       </header>
 
       <div className="stats">
         <div>
-          <p className="eyebrow">Spent in {monthName(month).split(" ")[0]}</p>
-          <p className="num big" data-testid="spent">{formatRupees(totalSpent(monthExpenses(ledger, month)))}</p>
+          <p className="eyebrow">Owed to you</p>
+          <p className="num mid in">{formatRupees(owedToMe)}</p>
         </div>
         <div>
           <p className="eyebrow">You owe</p>
-          <p className={`num mid ${iOwe ? "out" : ""}`} data-testid="i-owe">{formatRupees(iOwe)}</p>
-          <p className="sub">Owed to you <span className={`num ${owedToMe ? "in" : ""}`}>{formatRupees(owedToMe)}</span></p>
+          <p className="num mid out" data-testid="i-owe">{formatRupees(iOwe)}</p>
+          <button type="button" className="link tight" onClick={onSplits}>Simplify who pays whom</button>
         </div>
       </div>
 
       {quickAdd}
 
       <section aria-labelledby="activity-title">
-        <h2 id="activity-title" style={{ marginBottom: 12 }}>Activity</h2>
-        {days.length === 0 && <p className="muted">Nothing yet. Add your first expense above.</p>}
+        <div className="row spread">
+          <h2 id="activity-title">Activity</h2>
+          <button type="button" className="icon-button plain" aria-label="Search" aria-expanded={search !== null}
+            onClick={() => setSearch(search === null ? "" : null)}><Icon name={search === null ? "search" : "close"} /></button>
+        </div>
+        {search !== null && (
+          <input className="field-input" type="search" autoFocus aria-label="Search entries" placeholder="Title, category or friend"
+            value={search} onChange={(e) => setSearch(e.target.value)} />
+        )}
+        <div className="filters" role="group" aria-label="Show">
+          {FILTERS.map((f) => <button type="button" key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>)}
+        </div>
+        {days.length === 0 && <p className="muted">{entries.length ? "Nothing matches." : "Nothing yet. Add your first expense above."}</p>}
         {days.map((date) => {
-          const onDay = entries.filter((e) => e.value.date === date);
+          const onDay = shown.filter((e) => e.value.date === date);
           const spent = onDay.reduce((sum, e) => sum + (e.kind === "expense" ? myShare(e.value) : 0), 0);
           return (
             <div key={date} style={{ marginBottom: 16 }}>

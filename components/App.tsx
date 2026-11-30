@@ -60,6 +60,9 @@ export default function App() {
     return resolvePerson(next, name.trim().replace(/\s+/g, " ").slice(0, 24));
   }
 
+  const show = (name: Tab) => { setTab(name); window.scrollTo(0, 0); };
+  const addByHand = () => setReview({ batchId: crypto.randomUUID(), drafts: [emptyDraft(DEMO_TODAY, crypto.randomUUID())], source: "manual" });
+
   function openReview(result: Interpretation) {
     const drafts = result.candidates.slice(0, MAX_ENTRIES).map((c) => toDraft(c, ledger!, DEMO_TODAY, crypto.randomUUID()));
     setReview({ batchId: crypto.randomUUID(), drafts, source: result.source, notice: result.notice });
@@ -69,7 +72,8 @@ export default function App() {
     <main className="shell">
       {tab === "activity" && (
         <Activity ledger={ledger}
-          quickAdd={<QuickAdd ledger={ledger} ai={ai} text={text} onText={setText} onRead={openReview} />}
+          quickAdd={<QuickAdd ledger={ledger} ai={ai} text={text} onText={setText} onRead={openReview} onManual={addByHand} onIou={() => show("splits")} />}
+          onSplits={() => show("splits")}
           onReset={() => resetLedger().then((l) => { setLedger(l); setText(""); setToast("Demo reset"); })}
           onDelete={(kind, id) => apply((l) => (kind === "expense" ? deleteExpense(l, id) : deleteSettlement(l, id))).then(() => setToast("Deleted"))} />
       )}
@@ -80,7 +84,7 @@ export default function App() {
             setToast("Repayment recorded");
           }} />
       )}
-      {tab === "insights" && <Insights ledger={ledger} audio={ai.audio} />}
+      {tab === "insights" && <Insights ledger={ledger} ai={ai} />}
 
       {review && (
         <ReviewSheet key={review.batchId} ledger={ledger} initial={review.drafts} source={review.source} notice={review.notice}
@@ -101,13 +105,13 @@ export default function App() {
           <nav className="dock" aria-label="Main">
             {(["activity", "splits", "insights"] as const).map((name) => (
               <button type="button" key={name} aria-current={tab === name ? "page" : undefined}
-                onClick={() => { setTab(name); window.scrollTo(0, 0); }}>
+                onClick={() => show(name)}>
                 <Icon name={name} />{name.charAt(0).toUpperCase() + name.slice(1)}
               </button>
             ))}
           </nav>
           <button type="button" className="fab" aria-label="Add by hand"
-            onClick={() => setReview({ batchId: crypto.randomUUID(), drafts: [emptyDraft(DEMO_TODAY, crypto.randomUUID())], source: "manual" })}>
+            onClick={addByHand}>
             <Icon name="plus" size={28} />
           </button>
         </div>

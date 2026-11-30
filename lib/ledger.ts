@@ -1,3 +1,4 @@
+import { addDays } from "./dates";
 // Balances and totals. Group positions and debt simplifying follow the Android app's
 // domain/GroupBalances.kt and domain/DebtSimplifier.kt.
 
@@ -90,3 +91,12 @@ export function simplify(positions: Record<string, number>): Payment[] {
 
 export const personName = (ledger: Ledger, id: string) =>
   id === ME ? "You" : (ledger.people.find((p) => p.id === id)?.name ?? "Friend");
+
+/** Days in a row, ending today or yesterday, that have an expense. */
+export function loggingStreak(ledger: Ledger, today: string): number {
+  const logged = new Set(ledger.expenses.map((e) => e.date));
+  let day = logged.has(today) ? today : addDays(today, -1);
+  let days = 0;
+  for (; logged.has(day); day = addDays(day, -1)) days += 1;
+  return days;
+}

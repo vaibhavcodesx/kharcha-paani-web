@@ -1,28 +1,39 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DEMO_TODAY } from "@/lib/dates";
 import { interpretAudio, interpretText } from "@/lib/interpret";
 import { SAMPLE_TRANSCRIPT } from "@/lib/seed";
 import type { Interpretation, Ledger } from "@/lib/types";
 import Mic from "./Mic";
+import { Icon } from "./ui";
 
 export interface AiStatus {
   text: boolean;
   audio: boolean;
 }
 
-export default function QuickAdd({ ledger, ai, text, onText, onRead }: {
+export default function QuickAdd({ ledger, ai, text, onText, onRead, onManual, onIou }: {
   ledger: Ledger;
   ai: AiStatus;
   text: string;
   onText: (text: string) => void;
   onRead: (result: Interpretation) => void;
+  onManual: () => void;
+  onIou: () => void;
 }) {
   const [reading, setReading] = useState(false);
   const [message, setMessage] = useState("");
   const abort = useRef<AbortController | null>(null);
   const isSample = text === SAMPLE_TRANSCRIPT;
+
+  // The box is one line until there is more to show.
+  const box = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const element = box.current!;
+    element.style.height = "auto";
+    element.style.height = `${element.scrollHeight}px`;
+  }, [text]);
 
   function deliver(result: Interpretation) {
     if (!result.candidates?.length) setMessage("No expense found in that. Say what it was and how much, like “chai 40”. Money paid back goes in Splits → Settle.");
@@ -51,18 +62,13 @@ export default function QuickAdd({ ledger, ai, text, onText, onRead }: {
   }
 
   return (
-    <section className="card capture" aria-labelledby="quick-add-title">
-      <div className="row spread">
-        <h2 id="quick-add-title">Quick Add</h2>
-        <span className="sub">{ai.text ? "AI reading on" : "No keys: read on device"}</span>
-      </div>
-      <label htmlFor="quick-add" className="sr-only">Type, paste or dictate your expenses</label>
-      <textarea id="quick-add" value={text} maxLength={1000} disabled={reading}
-        placeholder="chai 40, auto 120… or tell the whole story, several expenses at once"
-        onChange={(event) => { onText(event.target.value); setMessage(""); }}
-        onKeyDown={(event) => { if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) review(); }} />
-      {isSample && <p className="eyebrow">Sample transcript</p>}
-      <div className="row">
+    <section className="card quick" aria-label="Quick Add">
+      <div className="row quick-input">
+        <label htmlFor="quick-add" className="sr-only">Type, paste or dictate your expenses</label>
+        <textarea id="quick-add" ref={box} rows={1} value={text} maxLength={1000} disabled={reading}
+          placeholder="What did you spend on?"
+          onChange={(event) => { onText(event.target.value); setMessage(""); }}
+          onKeyDown={(event) => { if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) review(); }} />
         <Mic available={ai.audio} onAudio={async (wav, signal) => {
           setMessage("");
           const result = await interpretAudio(wav, ledger, DEMO_TODAY, signal);
@@ -70,18 +76,22 @@ export default function QuickAdd({ ledger, ai, text, onText, onRead }: {
           if (result.transcript) onText(result.transcript);
           deliver(result);
         }} />
-        <span className="grow" />
-        {reading && <button type="button" className="link" onClick={stop}>Cancel</button>}
-        <button type="button" className="primary" onClick={review} disabled={reading || !text.trim()}>
-          {reading ? "Reading…" : "Review"}
-        </button>
       </div>
+      {isSample && <p className="eyebrow">Sample transcript</p>}
+      {text.trim() && (
+        <div className="row">
+          <span className="grow" />
+          {reading && <button type="button" className="link" onClick={stop}>Cancel</button>}
+          <button type="button" className="primary" onClick={review} disabled={reading}>
+            {reading ? "Reading…" : "Review"}
+          </button>
+        </div>
+      )}
       {message && <p className="warn" role="alert">{message}</p>}
-      <div className="row spread">
-        <button type="button" className="link" onClick={() => { onText(SAMPLE_TRANSCRIPT); setMessage(""); }} disabled={reading}>
-          Try the sample
-        </button>
-        <span className="sub">Wispr Flow: tap the box, then dictate</span>
+      <div className="quick-actions">
+        <button type="button" onClick={() => { onText(SAMPLE_TRANSCRIPT); setMessage(""); }} disabled={reading}><Icon name="Bills" size={20} />Try sample</button>
+        <button type="button" onClick={onManual}><Icon name="plus" size={20} />By hand</button>
+        <button type="button" onClick={onIou}><Icon name="swap" size={20} />IOU</button>
       </div>
     </section>
   );

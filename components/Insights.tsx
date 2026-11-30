@@ -4,18 +4,29 @@ import { useEffect, useRef, useState } from "react";
 import { answerQuestion, type Answer } from "@/lib/ask";
 import { addMonths, DEMO_TODAY, monthName, monthOf } from "@/lib/dates";
 import { COACH_KINDS, COACH_QUESTIONS } from "@/lib/coach";
-import { transcribeQuestion } from "@/lib/interpret";
+import { askAi, transcribeQuestion } from "@/lib/interpret";
+import { ledgerFacts, saysOnly } from "@/lib/facts";
 import { categoryTotals, monthExpenses, totalSpent } from "@/lib/ledger";
 import { formatRupees } from "@/lib/money";
 import type { Category, Ledger } from "@/lib/types";
 import { ExpenseRow } from "./EntryList";
 import Mic from "./Mic";
+import type { AiStatus } from "./QuickAdd";
 import { CATEGORY_COLOUR, Icon } from "./ui";
 
 const R = 54;
 const C = 2 * Math.PI * R;
 
-export default function Insights({ ledger, audio }: { ledger: Ledger; audio: boolean }) {
+const SUGGESTED = [...COACH_KINDS.map((k) => COACH_QUESTIONS[k]), "Who do I owe?", "Can I afford a ₹500 outing?"];
+
+interface Reply {
+  question: string;
+  text?: string;
+  checked?: boolean;
+  failed?: string;
+}
+
+export default function Insights({ ledger, ai }: { ledger: Ledger; ai: AiStatus }) {
   const current = monthOf(DEMO_TODAY);
   const [month, setMonth] = useState(current);
   const [picked, setPicked] = useState<Category | null>(null);
@@ -23,18 +34,39 @@ export default function Insights({ ledger, audio }: { ledger: Ledger; audio: boo
   // The question is kept, not the answer, so the figures follow the ledger.
   const [asked, setAsked] = useState("");
 
+  const [reply, setReply] = useState<Reply | null>(null);
+
+  useEffect(() => {
+    if (!asked || !ai.text) return;
+    const controller = new AbortController();
+    const facts = ledgerFacts(ledger, DEMO_TODAY);
+    askAi(asked, facts, controller.signal)
+      .then((text) => setReply({ question: asked, text, checked: saysOnly(text, `${facts}\n${asked}`) }))
+      .catch((error: Error) => { if (!controller.signal.aborted) setReply({ question: asked, failed: error.message }); });
+    return () => controller.abort();
+  }, [asked, ai.text, ledger]);
+
   const result = useRef<HTMLDivElement>(null);
   // The answer appears below the question, under the dock on a phone: bring it into view.
   useEffect(() => {
     if (asked) result.current?.scrollIntoView({ block: "start", behavior: "smooth" });
-  }, [asked]);
+  }, [asked, reply]);
 
   const totals = categoryTotals(ledger, month);
   const spent = totalSpent(monthExpenses(ledger, month));
+  // The app's own arithmetic: the entries behind an answer, and the answer itself without AI.
   const answer: Answer | null = asked ? answerQuestion(ledger, asked, DEMO_TODAY) : null;
+  const latest = reply?.question === asked ? reply : null;
+  const thinking = Boolean(asked) && ai.text && !latest;
+  const said = latest?.text ?? (thinking ? undefined : answer?.text);
+  const label = latest?.text
+    ? latest.checked ? "AI answer from your entries" : "AI answer with its own estimates. Check the figures."
+    : latest?.failed ? `${latest.failed}. Computed from your entries.` : "Computed from your entries";
   let before = 0;
 
   function ask(words: string) {
+    // Asking the same thing again asks afresh.
+    setReply(null);
     setQuestion(words);
     setAsked(words);
   }
@@ -87,37 +119,40 @@ export default function Insights({ ledger, audio }: { ledger: Ledger; audio: boo
 
       <section className="card capture" aria-labelledby="ask-title">
         <h2 id="ask-title">Ask your ledger</h2>
-        <p className="note">What went over, where to save and what to change. Figures come straight from your entries.</p>
-        <div className="row" role="group" aria-label="Suggested questions">
-          {COACH_KINDS.map((k) => (
-            <button type="button" key={k} className="pill" aria-pressed={answer?.kind === k} onClick={() => ask(COACH_QUESTIONS[k])}>{COACH_QUESTIONS[k]}</button>
+        <p className="note">
+          {ai.text ? "Ask anything about your money. Your question and a summary of this ledger go to an AI service."
+            : "Ask where you overspent, where to save, spending by category, or what you and a friend owe."}
+        </p>
+        <form className="row ask-box" onSubmit={(e) => { e.preventDefault(); ask(question.trim()); }}>
+          <label htmlFor="ask" className="sr-only">Your question</label>
+          <input id="ask" value={question} maxLength={200} placeholder="Ask anything…"
+            onChange={(e) => { setQuestion(e.target.value); setAsked(""); }} />
+          <Mic available={ai.audio} onAudio={async (wav, signal) => {
+            const heard = await transcribeQuestion(wav, signal);
+            if (signal.aborted) return;
+            if (!heard) throw new Error("Nothing was heard");
+            ask(heard.slice(0, 200));
+          }} />
+          <button type="submit" className="primary" disabled={!question.trim() || thinking}>Ask</button>
+        </form>
+        <div className="suggestions" role="group" aria-label="Suggested questions">
+          {SUGGESTED.slice(0, ai.text ? SUGGESTED.length : COACH_KINDS.length).map((text) => (
+            <button type="button" key={text} className="pill" aria-pressed={asked === text} onClick={() => ask(text)}>{text}</button>
           ))}
         </div>
-        <form onSubmit={(e) => { e.preventDefault(); setAsked(question); }} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <label htmlFor="ask" className="sr-only">Your question</label>
-          <input id="ask" className="field-input" value={question} maxLength={200} placeholder="Or ask: food pe kitna hua?"
-            onChange={(e) => { setQuestion(e.target.value); setAsked(""); }} />
-          <div className="row">
-            <Mic available={audio} onAudio={async (wav, signal) => {
-              const heard = await transcribeQuestion(wav, signal);
-              if (signal.aborted) return;
-              if (!heard) throw new Error("Nothing was heard");
-              ask(heard);
-            }} />
-            <span className="grow" />
-            <button type="submit" className="primary" disabled={!question.trim()}>Ask</button>
-          </div>
-        </form>
         <div aria-live="polite" ref={result} style={{ scrollMarginTop: 16 }}>
-          {asked && !answer && <p className="warn">Ask where you overspent or can save, spending by category or month, or what you and a friend owe.</p>}
-          {answer && (
-            <>
-              <p style={{ fontWeight: 600, fontSize: answer.kind ? 16 : 20, whiteSpace: "pre-line" }} data-testid="answer">{answer.text}</p>
-              {answer.kind && <p className="sub" style={{ marginTop: 6 }}>Computed from your entries</p>}
-            </>
+          {thinking && <p className="muted">Looking through your entries…</p>}
+          {asked && !thinking && !said && (
+            <p className="warn">{latest?.failed ? `${latest.failed}. ` : ""}Ask where you overspent or can save, spending by category or month, or what you and a friend owe.</p>
+          )}
+          {said && (
+            <div className="reply">
+              <p data-testid="answer">{said}</p>
+              <p className="sub">{label}</p>
+            </div>
           )}
         </div>
-        {answer && answer.entries.length > 0 && (
+        {!thinking && answer && answer.entries.length > 0 && (
           <div className="list" data-testid="answer-entries">
             {answer.entries.map((e) => <ExpenseRow key={e.id} expense={e} ledger={ledger} showDate />)}
           </div>
